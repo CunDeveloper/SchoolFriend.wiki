@@ -2,7 +2,8 @@ Compare and swap is a technique used when designing concurrent algorithms. Basic
 ## What Situations Compare And Swap is Intended to Support
 
 A very commonly occurring patterns in programs and concurrent algorithms is the "check then act" pattern. The check then act pattern occurs when the code first checks the value of a variable and then acts based on that value. Here is a simple example:
-     class MyLock {
+
+       class MyLock {
 
         private boolean locked = false;
 
@@ -24,6 +25,7 @@ If multiple threads had access to the same MyLock instance, the above lock() fun
 To work properly in a multithreaded application, "check then act" operations must be atomic. By atomic is meant that both the "check" and "act" actions are executed as an atomic (non-dividable) block of code. Any thread that starts executing the block will finish executing the block without interference from other threads. No other threads can execute the atomic block at the same time.
 
 Here is the code example from earlier with the lock() method turned into an atomic block of code using the synchronized keyword:
+
     class MyLock {
 
         private boolean locked = false;
@@ -36,6 +38,7 @@ Here is the code example from earlier with the lock() method turned into an atom
            return false;
         }
     }
+
 Now the lock() method is synchronized so only one thread can executed it at a time on the same MyLock instance. The lock() method is effectively atomic.
 
 The atomic lock() method is actually an example of "compare and swap". The lock() method compares the variable locked to the expected value false and if locked is equal to this expected value, it swaps the variable's value to true .
@@ -44,6 +47,7 @@ The atomic lock() method is actually an example of "compare and swap". The lock(
 Modern CPUs have built-in support for atomic compare and swap operations. From Java 5 you can get access to these functions in the CPU via some of the new atomic classes in the java.util.concurrent.atomic package.
 
 Here is an example showing how to implement the lock() method shown earlier using the AtomicBoolean class:
+
     public static class MyLock {
         private AtomicBoolean locked = new AtomicBoolean(false);
 
@@ -52,6 +56,7 @@ Here is an example showing how to implement the lock() method shown earlier usin
         }
 
     }
+
 Notice how the locked variable is no longer a boolean but an AtomicBoolean. This class has a compareAndSet() function which will compare the value of the AtomicBoolean instance to an expected value, and if has the expected value, it swaps the value with a new value. In this case it compares the value of locked to false and if it is false it sets the new value of the AtomicBoolean to true.
 
 The compareAndSet() method returns true if the value was swapped, and false if not.
